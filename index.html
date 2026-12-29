@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abolfazl Tavallaei</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* 🎨 رنگ‌های تم؛ برای هماهنگی با سایت همین چهار تا را عوض کنید */
+:root{--bg:#090d1f;--a:#6c7bff;--b:#3ee6c4;--c:#b46cff}
+*{box-sizing:border-box;font-family:Vazirmatn,Tahoma,sans-serif}
+body{margin:0;background:var(--bg);color:#fff;line-height:1.8;text-align:center;min-height:100vh;overflow-x:hidden}
+canvas,.code{position:fixed;pointer-events:none;z-index:0}
+canvas{inset:0}
+.code{font:13px monospace;color:var(--b);opacity:.18;direction:ltr;white-space:nowrap;animation:float 9s ease-in-out infinite}
+main{position:relative;z-index:1;max-width:460px;margin:auto;padding:24px 16px}
+.ring{width:170px;height:170px;margin:auto;position:relative;animation:float 6s ease-in-out infinite}
+.ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--a),var(--b),var(--c),var(--a));animation:spin 5s linear infinite;box-shadow:0 0 45px var(--a)}
+.ring::after{content:"";position:absolute;inset:5px;border-radius:50%;background:#f9f6e8}
+.ring img{position:absolute;inset:5px;width:160px;height:160px;object-fit:contain;border-radius:50%;z-index:1}
+h1{margin:14px 0 0;font-size:1.7rem;font-weight:800;background:linear-gradient(90deg,var(--a),var(--b),var(--c),var(--a));background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+small{display:block;direction:ltr;color:var(--b);font:14px monospace;min-height:26px}
+button,a.btn,textarea,input{display:block;width:100%;margin:12px 0;padding:15px;border-radius:18px;border:1px solid #ffffff22;background:#ffffff0f;backdrop-filter:blur(12px);color:#fff;font-size:1rem;text-align:center;text-decoration:none}
+button,a.btn{cursor:pointer;font-weight:600;transition:transform .2s,box-shadow .2s;animation:rise .5s both}
+button:nth-of-type(2){animation-delay:.1s}button:nth-of-type(3){animation-delay:.2s}button:nth-of-type(4){animation-delay:.3s}
+button:hover,a.btn:hover{transform:translateY(-3px);box-shadow:0 10px 30px #6c7bff66}
+button:active,a.btn:active{transform:scale(.96)}
+textarea{min-height:130px;text-align:start;unicode-bidi:plaintext}
+textarea:focus,button:focus-visible{outline:2px solid var(--b)}
+.main{background:linear-gradient(90deg,var(--a),var(--c));border:0}
+button:disabled{opacity:.5}
+#view>h2,#view>p{animation:rise .5s both}
+.pop{position:fixed;top:45%;font-size:26px;z-index:2;animation:pop 1.4s ease-out forwards}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes shine{to{background-position:300%}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+@keyframes pop{to{opacity:0;transform:translate(var(--x),var(--y)) rotate(200deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pop,canvas{display:none}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<span class="code" style="top:8%;left:4%">def hello(): print("Hi!")</span>
+<span class="code" style="top:46%;left:62%;animation-delay:-3s">import os, sys</span>
+<span class="code" style="top:88%;left:10%;animation-delay:-5s">for i in range(10): yield i</span>
+<main>
+<div class="ring"><img src="me.png" alt="Abolfazl"></div>
+<h1>Abolfazl Tavallaei</h1>
+<small id="type"></small>
+<div id="view"></div>
+<p id="status" role="status"></p>
+</main>
+<script>
+// 👇 آدرس /exec گوگل اسکریپت را اینجا بگذارید
+const API = 'https://script.google.com/macros/s/AKfycbw1Vur3XBIrrbcH5TaRUV3aNxJpz6NKt-p5eYTTCMRxITwCpNiDLPapN3jlwX1-iLJ1/exec';
+
+const tg = window.Telegram.WebApp; tg.ready(); tg.expand();
+const T = {
+fa:{anon:'🎭 پیام ناشناس',idea:'💡 ایده و پیشنهاد',contact:'📞 ارتباط با من',
+  hAnon:'حرف دلت رو راحت بزن 💬 پیامت منتشر نمی‌شه.\nℹ️ مدیر ربات اسم، یوزرنیم و آیدی عددی‌ت رو می‌بینه.',
+  hIdea:'یه فکر خوب داری؟ 🌱 بنویسش.',hContact:'📱 برای شماره تماس فقط پیامک بدهید 🙏',
+  ph:'پیامت رو بنویس…',send:'ارسال 🚀',back:'بازگشت',lang:'🌐 English',wait:'⏳ در حال ارسال…',ok:'✅ پیامت رسید! ممنون 💛',
+  auth:'مینی اپ را از داخل ربات باز کنید',blocked:'⛔ دسترسی شما محدود شده',empty:'پیام یا فایل را اضافه کنید',slow:'🐢 کمی صبر کنید',big:'حجم فایل باید زیر ۵ مگابایت باشد',fail:'😔 ارسال نشد، دوباره تلاش کنید'},
+en:{anon:'🎭 Anonymous message',idea:'💡 Ideas & suggestions',contact:'📞 Contact me',
+  hAnon:'Speak your mind 💬 Your message is never published.\nℹ️ The bot admin can see your name, username and numeric ID.',
+  hIdea:'Got a bright idea? 🌱 Write it down.',hContact:'📱 Phone: SMS only, please 🙏',
+  ph:'Write your message…',send:'Send 🚀',back:'Back',lang:'🌐 فارسی',wait:'⏳ Sending…',ok:'✅ Got your message! Thanks 💛',
+  auth:'Open this app from inside the bot',blocked:'⛔ Your access is restricted',empty:'Add a message or a file',slow:'🐢 Please wait a moment',big:'File must be under 5 MB',fail:'😔 Could not send, try again'}};
+let lang = '', contacts = {};
+const $ = id => document.getElementById(id);
+function add(tag, text, props) {
+  const n = Object.assign(document.createElement(tag), {textContent: text}, props);
+  $('view').appendChild(n); return n;
+}
+const api = body => fetch(API, {method:'POST', body: JSON.stringify(Object.assign({initData: tg.initData}, body))}).then(r => r.json());
+function clear() { $('view').textContent = ''; $('status').textContent = ''; }
+function choose() {
+  clear(); tg.BackButton.hide();
+  add('button', '🇮🇷 فارسی', {onclick: () => setLang('fa')});
+  add('button', '🇬🇧 English', {onclick: () => setLang('en')});
+}
+function setLang(l) {
+  lang = l; document.documentElement.lang = l;
+  document.documentElement.dir = l === 'fa' ? 'rtl' : 'ltr'; home();
+}
+function home() {
+  clear(); tg.BackButton.hide();
+  ['anon','idea','contact'].forEach(s => add('button', T[lang][s], {onclick: () => page(s)}));
+  add('button', T[lang].lang, {onclick: () => setLang(lang === 'fa' ? 'en' : 'fa')});
+}
+function page(sec) {
+  const t = T[lang]; clear(); tg.BackButton.show();
+  add('h2', t[sec]);
+  add('p', t['h' + sec[0].toUpperCase() + sec.slice(1)], {style:'white-space:pre-line'});
+  if (sec === 'contact') {
+    const c = contacts, link = (label, href) => add('a', label, {className:'btn', href: href, target:'_blank', dir:'auto'});
+    if (c.phone) add('p', '📱 ' + c.phone, {dir:'ltr'});
+    if (c.whatsapp) link('🟢 WhatsApp', 'https://wa.me/' + c.whatsapp.replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '98'));
+    if (c.email) add('p', '📧 ' + c.email, {dir:'ltr'});
+    if (/^https?:/i.test(c.website)) link('🌐 Website', c.website);
+  }
+  const text = add('textarea', '', {placeholder: t.ph, maxLength: 3500});
+  const file = add('input', '', {type:'file'});
+  const btn = add('button', t.send, {className:'main'});
+  btn.onclick = async () => {
+    const f = file.files[0], say = k => $('status').textContent = t[k] || t.fail;
+    if (!text.value.trim() && !f) return say('empty');
+    if (f && f.size > 5 * 1024 * 1024) return say('big');
+    btn.disabled = true; say('wait');
+    try {
+      const data = f && await new Promise((ok, no) => {
+        const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(f);
+      });
+      const r = await api({action:'send', section: sec, lang: lang, text: text.value,
+        file: f ? {name: f.name, mime: f.type, data: data} : null});
+      say(r.ok ? 'ok' : r.error);
+      if (r.ok) { text.value = ''; file.value = ''; celebrate(); }
+    } catch (e) { say('fail'); }
+    btn.disabled = false;
+  };
+}
+
+// ✨ افکت‌ها
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const words = ['Programmer · Creator · Dreamer', 'print("Hi!")', '</> Python lover'];
+let w = 0, i = 0, dir = 1;
+(function type() {
+  i += dir; $('type').textContent = words[w].slice(0, i) + '▌';
+  let wait = dir > 0 ? 80 : 35;
+  if (i >= words[w].length) { dir = -1; wait = 1600; }
+  if (i <= 0) { dir = 1; w = (w + 1) % words.length; }
+  setTimeout(type, wait);
+})();
+const cv = $('sky'), g = cv.getContext('2d');
+const size = () => { cv.width = innerWidth; cv.height = innerHeight; };
+size(); addEventListener('resize', size);
+const dots = Array.from({length: 45}, () => ({x: Math.random(), y: Math.random(), vx: (Math.random() - .5) / 2500, vy: (Math.random() - .5) / 2500}));
+(function draw() {
+  g.clearRect(0, 0, cv.width, cv.height);
+  dots.forEach((p, n) => {
+    p.x = (p.x + p.vx + 1) % 1; p.y = (p.y + p.vy + 1) % 1;
+    const x = p.x * cv.width, y = p.y * cv.height;
+    g.fillStyle = '#3ee6c4aa'; g.fillRect(x, y, 2, 2);
+    dots.slice(n + 1).forEach(q => {
+      const d = Math.hypot(x - q.x * cv.width, y - q.y * cv.height);
+      if (d < 90) { g.strokeStyle = `rgba(108,123,255,${1 - d / 90})`; g.beginPath(); g.moveTo(x, y); g.lineTo(q.x * cv.width, q.y * cv.height); g.stroke(); }
+    });
+  });
+  if (!still) requestAnimationFrame(draw);
+})();
+function celebrate() {
+  if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+  for (let n = 0; n < 24; n++) {
+    const e = document.createElement('span');
+    e.className = 'pop'; e.textContent = ['🎉','✨','💛','🚀'][n % 4]; e.style.left = '50%';
+    e.style.setProperty('--x', (Math.random() - .5) * 340 + 'px'); e.style.setProperty('--y', (Math.random() - .5) * 500 + 'px');
+    document.body.appendChild(e); setTimeout(() => e.remove(), 1500);
+  }
+}
+tg.BackButton.onClick(home);
+choose();
+api({action:'info'}).then(r => { if (r.contacts) contacts = r.contacts; }).catch(() => {});
+</script>
+</body>
+</html>
